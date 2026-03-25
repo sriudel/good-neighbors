@@ -205,7 +205,7 @@ export default function BusinessDashboard() {
                 const matchPct   = Math.round((creator.match_score ?? 0) * 100)
 
                 return (
-                  <div key={creator.user_id} className="card p-5 flex flex-col">
+                  <Link key={creator.user_id} to={`/profile/artist/${creator.user_id}`} className="card p-5 flex flex-col hover:shadow-lg transition-shadow">
                     <div className={`w-12 h-12 ${avatarColor} rounded-full flex items-center justify-center text-white font-black text-xl mb-3`}>
                       {(creator.display_name || '?')[0]}
                     </div>
@@ -244,7 +244,7 @@ export default function BusinessDashboard() {
                         <p className="text-xs text-gray-400">🎯 {creator.gig_count} gig{creator.gig_count !== 1 ? 's' : ''} completed</p>
                       )}
                     </div>
-                  </div>
+                  </Link>
                 )
               })}
             </div>
