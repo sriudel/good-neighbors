@@ -1,5 +1,5 @@
 # Good Neighbors
-https://amusing-joy-production-3473.up.railway.app/business
+https://amusing-joy-production-3473.up.railway.app/login
 
 > Connecting Philly creators with local businesses — matched by vibe, not keywords.
 
@@ -81,7 +81,7 @@ good-neighbors/
 - [x] View applicants + contact handoff
 - [x] Deploy (Railway — backend + postgres + frontend)
 - [x] Dark / light mode toggle
-- [ ] Profile edit Option
+- [x] Profile edit Option
 
 ## Beyond MVP — Roadmap
 
