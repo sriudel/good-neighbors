@@ -136,9 +136,35 @@ LANGUAGE SQL STABLE AS $$
     LIMIT match_count;
 $$;
 
+-- ─── Conversations ────────────────────────────────────────────────────────────
+
+CREATE TABLE IF NOT EXISTS conversations (
+    id              UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    gig_id          UUID REFERENCES gigs(id) ON DELETE SET NULL,
+    participant_a   UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    participant_b   UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    created_at      TIMESTAMPTZ DEFAULT NOW(),
+    last_message_at TIMESTAMPTZ DEFAULT NOW()
+);
+
+-- ─── Messages ─────────────────────────────────────────────────────────────────
+
+CREATE TABLE IF NOT EXISTS messages (
+    id              UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    conversation_id UUID NOT NULL REFERENCES conversations(id) ON DELETE CASCADE,
+    sender_id       UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    body            TEXT NOT NULL,
+    created_at      TIMESTAMPTZ DEFAULT NOW(),
+    read_at         TIMESTAMPTZ DEFAULT NULL
+);
+
 -- ─── Indexes ──────────────────────────────────────────────────────────────────
 
-CREATE INDEX IF NOT EXISTS idx_gigs_business    ON gigs(business_id);
-CREATE INDEX IF NOT EXISTS idx_gigs_status      ON gigs(status);
-CREATE INDEX IF NOT EXISTS idx_applications_gig ON applications(gig_id);
-CREATE INDEX IF NOT EXISTS idx_applications_artist ON applications(artist_id);
+CREATE INDEX IF NOT EXISTS idx_gigs_business          ON gigs(business_id);
+CREATE INDEX IF NOT EXISTS idx_gigs_status            ON gigs(status);
+CREATE INDEX IF NOT EXISTS idx_applications_gig       ON applications(gig_id);
+CREATE INDEX IF NOT EXISTS idx_applications_artist    ON applications(artist_id);
+CREATE INDEX IF NOT EXISTS idx_conversations_a        ON conversations(participant_a);
+CREATE INDEX IF NOT EXISTS idx_conversations_b        ON conversations(participant_b);
+CREATE INDEX IF NOT EXISTS idx_messages_conv          ON messages(conversation_id);
+CREATE INDEX IF NOT EXISTS idx_messages_sender        ON messages(sender_id);

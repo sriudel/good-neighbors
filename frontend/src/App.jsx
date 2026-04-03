@@ -21,6 +21,8 @@ import BusinessDashboard from './pages/BusinessDashboard'
 import PostGig from './pages/PostGig'
 import Applicants from './pages/Applicants'
 import PublicProfile from './pages/PublicProfile'
+import Messages from './pages/Messages'
+import Conversation from './pages/Conversation'
 import { AuthContext, getStoredUser, storeUser, clearStoredUser } from './lib/auth'
 
 // ─── Route guard ──────────────────────────────────────────────────────────────
@@ -78,6 +80,14 @@ export default function App() {
               } />
 
               <Route path="/profile/:role/:id" element={<PublicProfile />} />
+
+              <Route path="/messages" element={
+                <ProtectedRoute><Messages /></ProtectedRoute>
+              } />
+
+              <Route path="/messages/:convId" element={
+                <ProtectedRoute><Conversation /></ProtectedRoute>
+              } />
 
               {/* Root: redirect based on role */}
               <Route path="/" element={

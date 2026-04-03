@@ -8,7 +8,7 @@
 // ──────────────────────────────────────────────────────────────────────────────
 
 import { useState, useEffect } from 'react'
-import { useParams, Link } from 'react-router-dom'
+import { useParams, Link, useNavigate } from 'react-router-dom'
 import { useAuth } from '../lib/auth'
 
 const AVATAR_COLORS = ['bg-green-500', 'bg-blue-500', 'bg-purple-500', 'bg-orange-500', 'bg-pink-500']
@@ -28,9 +28,31 @@ const CATEGORY_STYLE = {
 export default function Applicants() {
   const { gigId } = useParams()
   const { user }  = useAuth()
+  const navigate  = useNavigate()
   const [applicants, setApplicants] = useState([])
   const [loading, setLoading]       = useState(true)
   const [error, setError]           = useState('')
+  const [msgLoadingId, setMsgLoadingId] = useState(null)
+
+  const handleMessage = async (artistId) => {
+    setMsgLoadingId(artistId)
+    try {
+      const res = await fetch('/api/messages/conversations', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${user.access_token}`,
+        },
+        body: JSON.stringify({ other_user_id: artistId, gig_id: gigId }),
+      })
+      if (res.ok) {
+        const { conversation_id } = await res.json()
+        navigate(`/messages/${conversation_id}`)
+      }
+    } finally {
+      setMsgLoadingId(null)
+    }
+  }
 
   useEffect(() => {
     fetch(`/api/applications/gig/${gigId}`, {
@@ -107,7 +129,7 @@ export default function Applicants() {
                 </div>
 
                 {/* Contact links */}
-                <div className="flex gap-2 mt-auto pt-2 border-t border-gray-100 dark:border-gray-800">
+                <div className="flex gap-2 mt-auto pt-2 border-t border-gray-100 dark:border-gray-800 flex-wrap">
                   {a.instagram && (
                     <a href={`https://instagram.com/${a.instagram.replace('@', '')}`}
                       target="_blank" rel="noreferrer"
@@ -121,9 +143,13 @@ export default function Applicants() {
                       Portfolio
                     </a>
                   )}
-                  {!a.instagram && !a.portfolio_url && (
-                    <p className="text-xs text-gray-400 italic">No contact links added yet.</p>
-                  )}
+                  <button
+                    onClick={() => handleMessage(a.user_id)}
+                    disabled={msgLoadingId === a.user_id}
+                    className="flex-1 text-center py-2 rounded-xl border-2 border-blue-200 dark:border-blue-900 text-blue-600 dark:text-blue-400 text-xs font-bold hover:bg-blue-50 dark:hover:bg-blue-900/30 transition-colors disabled:opacity-50"
+                  >
+                    {msgLoadingId === a.user_id ? '...' : 'Message'}
+                  </button>
                 </div>
               </div>
             ))}

@@ -21,6 +21,22 @@ export default function Navbar({ dark, setDark }) {
 
   const [dropdownOpen, setDropdownOpen] = useState(false)
   const dropdownRef = useRef(null)
+  const [unreadCount, setUnreadCount] = useState(0)
+
+  useEffect(() => {
+    if (!user) { setUnreadCount(0); return }
+    const fetchUnread = () => {
+      fetch('/api/messages/unread-count', {
+        headers: { Authorization: `Bearer ${user.access_token}` },
+      })
+        .then(r => r.ok ? r.json() : null)
+        .then(d => d && setUnreadCount(Number(d.count)))
+        .catch(() => {})
+    }
+    fetchUnread()
+    const interval = setInterval(fetchUnread, 30000)
+    return () => clearInterval(interval)
+  }, [user])
   
   // Start hidden if we are on the login page so the initial animation is totally empty
   const [showLoginNav, setShowLoginNav] = useState(location.pathname !== '/login')
@@ -101,6 +117,14 @@ export default function Navbar({ dark, setDark }) {
                   </Link>
                 </>
               )}
+              <Link to="/messages" className="relative text-sm font-bold text-gray-600 dark:text-gray-300 hover:text-green-600 dark:hover:text-green-400 transition-colors">
+                Messages
+                {unreadCount > 0 && (
+                  <span className="absolute -top-2 -right-3 bg-green-600 text-white text-[10px] font-black px-1.5 py-0.5 rounded-full leading-none">
+                    {unreadCount}
+                  </span>
+                )}
+              </Link>
 
               {/* Profile Dropdown */}
               <div className="relative pl-2 border-l border-gray-200 dark:border-gray-700" ref={dropdownRef}>

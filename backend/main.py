@@ -6,7 +6,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 
 from db.connection import connect_db, disconnect_db, get_pool
-from routes import auth, profiles, gigs, applications, match
+from routes import auth, profiles, gigs, applications, match, messages
 
 
 @asynccontextmanager
@@ -64,6 +64,7 @@ app.include_router(profiles.router, prefix="/api/profiles", tags=["Profiles"])
 app.include_router(gigs.router, prefix="/api/gigs", tags=["Gigs"])
 app.include_router(applications.router, prefix="/api/applications", tags=["Applications"])
 app.include_router(match.router, prefix="/api/match", tags=["Matching"])
+app.include_router(messages.router, prefix="/api/messages", tags=["Messages"])
 
 uploads_dir = os.path.join(os.path.dirname(__file__), "uploads")
 os.makedirs(uploads_dir, exist_ok=True)
